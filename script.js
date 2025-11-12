@@ -63,3 +63,37 @@ observer.observe(card, {
     attributeFilter: ['class']
 });
 
+// 播放/暫停語音
+const playButton = document.getElementById('playButton');
+const voicePlayer = document.getElementById('voicePlayer');
+
+if (playButton && voicePlayer) {
+    const updateButtonUI = (isPlaying) => {
+        playButton.textContent = isPlaying ? '⏸️ 暫停' : '▶️ 播放';
+        playButton.classList.toggle('is-playing', isPlaying);
+        playButton.setAttribute('aria-label', isPlaying ? '暫停語音' : '播放語音');
+        playButton.setAttribute('title', isPlaying ? '暫停語音' : '播放語音');
+    };
+
+    playButton.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (voicePlayer.paused) {
+            voicePlayer.play().catch(() => {
+                // 若播放失敗（例如瀏覽器限制），給出輕微反饋
+                playButton.animate([
+                    { transform: 'translateX(0)' },
+                    { transform: 'translateX(-3px)' },
+                    { transform: 'translateX(3px)' },
+                    { transform: 'translateX(0)' }
+                ], { duration: 180 });
+            });
+        } else {
+            voicePlayer.pause();
+        }
+    });
+
+    voicePlayer.addEventListener('play', () => updateButtonUI(true));
+    voicePlayer.addEventListener('pause', () => updateButtonUI(false));
+    voicePlayer.addEventListener('ended', () => updateButtonUI(false));
+}
+
